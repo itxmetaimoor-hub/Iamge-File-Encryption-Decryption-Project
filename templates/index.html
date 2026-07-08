@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Image Cipher Laboratory</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background visual effects -->
+    <div class="cyber-bg-glow1"></div>
+    <div class="cyber-bg-glow2"></div>
+    <div class="cyber-grid"></div>
+
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h1>AES Image Cipher <span class="neon-text">Laboratory</span></h1>
+                    <p class="subtitle">Symmetric Cryptographic Visualizer & File Guard</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="/api/generate-report" class="btn btn-primary btn-report" id="btnDownloadPDF">
+                    <i class="fa-regular fa-file-pdf"></i> Download PDF Report
+                </a>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="app-tabs">
+            <button class="tab-btn active" data-tab="tab-sandbox">
+                <i class="fa-solid fa-flask"></i> Visual Sandbox
+            </button>
+            <button class="tab-btn" data-tab="tab-lockbox">
+                <i class="fa-solid fa-vault"></i> Secure Lockbox
+            </button>
+            <button class="tab-btn" data-tab="tab-explainer">
+                <i class="fa-solid fa-circle-info"></i> AES Mechanic Explainer
+            </button>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            
+            <!-- SECTION 1: VISUAL SANDBOX (Default) -->
+            <section id="tab-sandbox" class="tab-content active">
+                <div class="grid-layout">
+                    
+                    <!-- Sandbox Control Panel -->
+                    <div class="panel glass-panel">
+                        <div class="panel-header">
+                            <i class="fa-solid fa-sliders"></i>
+                            <h2>Encryption Parameters</h2>
+                        </div>
+                        <div class="panel-body">
+                            <!-- Drag & Drop Zone -->
+                            <div class="upload-zone" id="sandbox-dropzone">
+                                <input type="file" id="sandbox-file-input" accept="image/*" class="file-input-hidden">
+                                <div class="upload-prompt" id="sandbox-prompt">
+                                    <i class="fa-regular fa-image upload-icon"></i>
+                                    <p class="upload-main-text">Drag & drop image here or <span>browse</span></p>
+                                    <p class="upload-sub-text">PNG, JPG, BMP up to 10MB</p>
+                                </div>
+                                <div class="upload-preview hidden" id="sandbox-preview-container">
+                                    <img id="sandbox-preview-img" src="#" alt="Upload Preview">
+                                    <button class="btn btn-icon btn-danger remove-preview-btn" id="btn-remove-sandbox-file">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Cryptographic Settings -->
+                            <form id="sandbox-form" class="settings-form">
+                                <div class="form-group">
+                                    <label for="sandbox-key">Encryption Key (Passphrase)</label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-key"></i>
+                                        <input type="password" id="sandbox-key" placeholder="Enter secure passphrase" required value="DefaultSecurePassword123!">
+                                        <button type="button" class="btn-toggle-password" id="btn-toggle-sandbox-pwd">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="key-actions">
+                                        <button type="button" class="btn btn-link btn-xs" id="btn-gen-sandbox-key">
+                                            <i class="fa-solid fa-arrows-rotate"></i> Auto-Generate Key
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col">
+                                        <label for="sandbox-mode">AES Cipher Mode</label>
+                                        <select id="sandbox-mode">
+                                            <option value="GCM" selected>GCM (Galois/Counter Mode) - Secure</option>
+                                            <option value="CBC">CBC (Cipher Block Chaining) - Secure</option>
+                                            <option value="CTR">CTR (Counter Mode) - Secure</option>
+                                            <option value="ECB">ECB (Electronic Codebook) - Weak</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="sandbox-keysize">Key Size</label>
+                                        <select id="sandbox-keysize">
+                                            <option value="256" selected>256-bit (AES-256)</option>
+                                            <option value="192">192-bit (AES-192)</option>
+                                            <option value="128">128-bit (AES-128)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="sandbox-buttons">
+                                    <button type="button" class="btn btn-primary" id="btn-sandbox-encrypt" disabled>
+                                        <i class="fa-solid fa-lock"></i> Encrypt Pixels
+                                    </button>
+                                    <button type="button" class="btn btn-success" id="btn-sandbox-decrypt" disabled>
+                                        <i class="fa-solid fa-lock-open"></i> Decrypt Pixels
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Sandbox Visualization Area -->
+                    <div class="panel glass-panel">
+                        <div class="panel-header">
+                            <i class="fa-solid fa-eye"></i>
+                            <h2>Visual Cryptography Monitor</h2>
+                        </div>
+                        <div class="panel-body flex-column centered">
+                            <!-- Visual sandbox side-by-side -->
+                            <div class="visualizer-display">
+                                <div class="visual-box">
+                                    <div class="box-label">Original Image</div>
+                                    <div class="img-frame" id="frame-original">
+                                        <div class="placeholder-text"><i class="fa-solid fa-image"></i><p>Upload image to start</p></div>
+                                    </div>
+                                </div>
+                                <div class="visual-box">
+                                    <div class="box-label">Encrypted Pixels</div>
+                                    <div class="img-frame" id="frame-scrambled">
+                                        <div class="placeholder-text"><i class="fa-solid fa-user-secret"></i><p>Encrypted output will render here</p></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Feedback Alert Info -->
+                            <div class="security-assessment hidden" id="sandbox-security-assessment">
+                                <div class="assessment-header">
+                                    <span class="assessment-badge" id="badge-level">GCM Secure</span>
+                                    <h3>Cryptographic Analysis</h3>
+                                </div>
+                                <p class="assessment-desc" id="assessment-text">
+                                    AES-GCM is an Authenticated Encryption mode providing both confidentiality and integrity.
+                                </p>
+                            </div>
+                            
+                            <!-- Detailed analysis metrics -->
+                            <div class="stats-panel hidden" id="sandbox-stats-panel">
+                                <div class="stat-item">
+                                    <div class="stat-label">File Dimensions</div>
+                                    <div class="stat-value" id="stat-dim">-</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Ciphertext Size</div>
+                                    <div class="stat-value" id="stat-size">-</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Encryption Speed</div>
+                                    <div class="stat-value" id="stat-speed">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 2: SECURE LOCKBOX (Full File mode) -->
+            <section id="tab-lockbox" class="tab-content">
+                <div class="grid-layout">
+                    
+                    <!-- File Lockbox controls -->
+                    <div class="panel glass-panel">
+                        <div class="panel-header">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <h2>Secure File Cryptography</h2>
+                        </div>
+                        <div class="panel-body">
+                            <!-- Drag & Drop Zone -->
+                            <div class="upload-zone" id="lockbox-dropzone">
+                                <input type="file" id="lockbox-file-input" class="file-input-hidden">
+                                <div class="upload-prompt" id="lockbox-prompt">
+                                    <i class="fa-solid fa-file-shield upload-icon"></i>
+                                    <p class="upload-main-text">Drag & drop ANY file here or <span>browse</span></p>
+                                    <p class="upload-sub-text">Any binary/text file up to 16MB</p>
+                                </div>
+                                <div class="upload-preview hidden" id="lockbox-preview-container">
+                                    <div class="file-card">
+                                        <i class="fa-solid fa-file-shield file-card-icon"></i>
+                                        <div class="file-card-details">
+                                            <p class="file-card-name" id="lockbox-file-name">filename.png</p>
+                                            <p class="file-card-size" id="lockbox-file-size">124 KB</p>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-icon btn-danger remove-preview-btn" id="btn-remove-lockbox-file">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Settings -->
+                            <form id="lockbox-form" class="settings-form">
+                                <div class="form-group">
+                                    <label for="lockbox-key">Secret Key (Passphrase)</label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-key"></i>
+                                        <input type="password" id="lockbox-key" placeholder="Enter password to encrypt or decrypt" required>
+                                        <button type="button" class="btn-toggle-password" id="btn-toggle-lockbox-pwd">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="key-actions">
+                                        <button type="button" class="btn btn-link btn-xs" id="btn-gen-lockbox-key">
+                                            <i class="fa-solid fa-arrows-rotate"></i> Auto-Generate Key
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-row" id="lockbox-encryption-options">
+                                    <div class="form-group col">
+                                        <label for="lockbox-mode">AES Mode</label>
+                                        <select id="lockbox-mode">
+                                            <option value="GCM" selected>GCM (Recommended)</option>
+                                            <option value="CBC">CBC</option>
+                                            <option value="CTR">CTR</option>
+                                            <option value="ECB">ECB</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="lockbox-keysize">Key Size</label>
+                                        <select id="lockbox-keysize">
+                                            <option value="256" selected>256-bit</option>
+                                            <option value="192">192-bit</option>
+                                            <option value="128">128-bit</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="sandbox-buttons">
+                                    <button type="button" class="btn btn-primary w-100" id="btn-lockbox-encrypt" disabled>
+                                        <i class="fa-solid fa-lock"></i> Encrypt & Download
+                                    </button>
+                                    <button type="button" class="btn btn-success w-100" id="btn-lockbox-decrypt" disabled>
+                                        <i class="fa-solid fa-lock-open"></i> Decrypt & Download
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Educational Box explaining GCM header structure -->
+                    <div class="panel glass-panel">
+                        <div class="panel-header">
+                            <i class="fa-solid fa-binary"></i>
+                            <h2>Encrypted File Structure (Packets)</h2>
+                        </div>
+                        <div class="panel-body">
+                            <p class="explainer-desc">
+                                When a file is encrypted with this tool, it is packaged as a structured binary stream. This prevents loss of details and allows automatic configuration during decryption:
+                            </p>
+                            <div class="binary-visualizer">
+                                <div class="bin-block magic" title="Header Signature: AESIMG (6 bytes)">AESIMG</div>
+                                <div class="bin-block mode" title="Mode ID: 0=ECB, 1=CBC, 2=CTR, 3=GCM (1 byte)">Mode</div>
+                                <div class="bin-block keysz" title="Key Size: 16, 24, 32 bytes (1 byte)">KeySz</div>
+                                <div class="bin-block salt" title="PBKDF2 Salt (16 bytes)">Salt (16B)</div>
+                                <div class="bin-block iv" title="IV/Nonce (0B for ECB, 16B for CBC, 8B for CTR, 12B for GCM)">IV / Nonce</div>
+                                <div class="bin-block tag" title="GCM Authentication Tag (16B for GCM, 0B for others)">GCM Tag</div>
+                                <div class="bin-block ciphertext" title="Encrypted Payload data">Encrypted Ciphertext Payload</div>
+                            </div>
+                            <ul class="binary-legend">
+                                <li><span class="legend-dot magic"></span><strong>Magic Bytes (6B):</strong> Identifies file as encrypted by this lab.</li>
+                                <li><span class="legend-dot mode"></span><strong>Mode & KeySz (2B):</strong> Dictates the decrypt algorithm parameters.</li>
+                                <li><span class="legend-dot salt"></span><strong>Salt (16B):</strong> Prevents precomputed rainbow table attacks.</li>
+                                <li><span class="legend-dot iv"></span><strong>IV/Nonce (Var):</strong> Ensures identical input encrypts to different outputs.</li>
+                                <li><span class="legend-dot tag"></span><strong>Auth Tag (16B):</strong> Assures integrity (detects tamper/corruption).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 3: AES MECH EXPLAINER -->
+            <section id="tab-explainer" class="tab-content">
+                <div class="panel glass-panel explainer-panel">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <h2>How the AES Algorithm Works</h2>
+                    </div>
+                    <div class="panel-body">
+                        <p class="explainer-main-intro">
+                            AES (Advanced Encryption Standard) is a symmetric block cipher, meaning it uses the same key for encryption and decryption. It processes data in fixed block sizes of <strong>128 bits (16 bytes)</strong> using a sequence of mathematical rounds (10 rounds for 128-bit, 12 for 192-bit, 14 for 256-bit).
+                        </p>
+
+                        <!-- Key steps container -->
+                        <div class="stepper">
+                            <div class="step-card">
+                                <div class="step-num">1</div>
+                                <h3>SubBytes (Substitution)</h3>
+                                <p>Non-linear byte substitution using a fixed table (S-Box) providing confusion. Each byte is mapped to another byte based on Galois Field multiplicative inverses.</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">2</div>
+                                <h3>ShiftRows (Transposition)</h3>
+                                <p>Bytes in the last three rows of the state matrix are shifted cyclically to the left by offset (Row 1: 0 shift, Row 2: 1 shift, Row 3: 2 shift, Row 4: 3 shift). This diffuses bytes vertically.</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">3</div>
+                                <h3>MixColumns (Diffusion)</h3>
+                                <p>A mathematical multiplication of state columns with a fixed matrix. Diffuses the influence of single bytes horizontally. (This step is omitted in the final round).</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">4</div>
+                                <h3>AddRoundKey (XOR Key)</h3>
+                                <p>The current block state is combined with a subkey derived from the master key using bitwise XOR. This is where the password actually locks the data.</p>
+                            </div>
+                        </div>
+
+                        <!-- Interactive visual demo grid of byte manipulation -->
+                        <div class="sandbox-demo-grid">
+                            <div class="state-matrix-box">
+                                <h3>128-bit State Matrix (4x4)</h3>
+                                <div class="matrix" id="state-matrix">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-xs" id="btn-matrix-scramble">
+                                    <i class="fa-solid fa-shuffle"></i> Simulate Round Transformation
+                                </button>
+                            </div>
+                            <div class="matrix-text-explanations">
+                                <h3>Security Comparison: ECB vs. Chained Modes</h3>
+                                <div class="comparison-card alert-warning">
+                                    <h4><i class="fa-solid fa-triangle-exclamation"></i> ECB (Electronic Codebook) Mode</h4>
+                                    <p>Encrypts each 16-byte block independently with the key. Identical input blocks yield identical ciphertext blocks. <strong>This leaks structural visual patterns</strong>, as seen in the visual sandbox when encrypting images with flat colors.</p>
+                                </div>
+                                <div class="comparison-card alert-success">
+                                    <h4><i class="fa-solid fa-circle-check"></i> CBC/GCM Modes (With IV/Nonce)</h4>
+                                    <p>Uses an Initialization Vector (IV) or nonce. In CBC, each plaintext block is XORed with the preceding ciphertext block before encryption. In GCM, a counter index is encrypted and XORed, plus a MAC tag is generated. <strong>This creates complete visual diffusion (noise)</strong> and prevents pattern leakage.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Main Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Image Encryption and Decryption using AES &bull; Created for Presentation</p>
+            <p class="footer-note">Built with Python, Flask, PyCryptodome, and Vanilla CSS</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
